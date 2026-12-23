@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kas Kasılması ve Gevşemesi: Dijital Sarkomer Modeli</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+        /* Özel Kaydırıcı (Slider) Tasarımı */
+        input[type=range] {
+            -webkit-appearance: none;
+            background: transparent;
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            height: 10px;
+            border-radius: 9999px;
+            background: linear-gradient(to right, #0284c7 0%, #1e3a8a 50%, #dc2626 100%);
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 24px;
+            width: 24px;
+            border-radius: 50%;
+            background: #ffffff;
+            border: 3px solid #1e3a8a;
+            margin-top: -7px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+            cursor: pointer;
+            transition: transform 0.15s ease;
+        }
+        input[type=range]::-webkit-slider-thumb:hover {
+            transform: scale(1.12);
+        }
+        input[type=range]::-moz-range-track {
+            height: 10px;
+            border-radius: 9999px;
+            background: linear-gradient(to right, #0284c7 0%, #1e3a8a 50%, #dc2626 100%);
+        }
+        input[type=range]::-moz-range-thumb {
+            height: 24px;
+            width: 24px;
+            border-radius: 50%;
+            background: #ffffff;
+            border: 3px solid #1e3a8a;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+            cursor: pointer;
+        }
+        /* SVG geçiş yumuşatması */
+        .smooth-svg {
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        /* Özel Kaydırma Çubuğu */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Üst Başlık (Header) -->
+    <header class="bg-gradient-to-r from-[#0f172a] via-[#1e3a8a] to-[#0284c7] text-white shadow-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+            <div>
+                <div class="inline-flex items-center gap-2 bg-white/15 backdrop-blur-sm px-3 py-1 rounded-full text-xs font-semibold tracking-wide mb-2">
+                    <span class="w-2 h-2 rounded-full bg-red-400 animate-pulse"></span>
+                    11. Sınıf MEB Biyoloji • Performans Görevi
+                </div>
+                <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">
+                    Kas Kasılması ve Gevşemesi: Dijital Sarkomer Modeli
+                </h1>
+                <p class="text-blue-100 text-sm sm:text-base mt-1">
+                    Huxley Kayan İplikler Hipotezi — Makro (Kol Kası) ve Mikro (Sarkomer) Senkronize Simülasyon
+                </p>
+            </div>
+            <div class="flex items-center gap-3 self-start md:self-center">
+                <div id="state-badge" class="px-4 py-2 rounded-xl bg-white/15 border border-white/25 backdrop-blur-sm text-sm font-bold flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-sky-300" id="state-dot"></span>
+                    <span id="state-text">Tam Gevşeme Hali</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Ana İçerik -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+        <!-- Etkileşimli Kontrol Paneli -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-6">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+                
+                <!-- Slider Alanı -->
+                <div class="flex-1 space-y-2">
+                    <div class="flex items-center justify-between text-sm font-semibold">
+                        <label for="contraction-slider" class="text-slate-700 flex items-center gap-2">
+                            <svg class="w-4 h-4 text-[#1e3a8a]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"></path>
+                            </svg>
+                            Kasılma / Gevşeme Oranı
+                        </label>
+                        <span id="percent-display" class="px-3 py-1 rounded-lg bg-slate-100 text-[#1e3a8a] font-extrabold text-base min-w-[68px] text-center">
+                            %0
+                        </span>
+                    </div>
+                    <input type="range" id="contraction-slider" min="0" max="100" value="0" step="1" class="w-full focus:outline-none">
+                    <div class="flex justify-between text-xs font-medium text-slate-500">
+                        <span class="text-[#0284c7]">%0 Tam Gevşeme</span>
+                        <span>%50 Ara Durum</span>
+                        <span class="text-[#dc2626]">%100 Tam Kasılma</span>
+                    </div>
+                </div>
+
+                <!-- Hızlı Geçiş Butonları & Etiket Anahtarı -->
+                <div class="flex flex-wrap items-center gap-2.5 lg:justify-end">
+                    <button id="btn-relax" type="button" class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-sky-50 text-[#0284c7] border border-sky-200 hover:bg-sky-100 active:scale-95 transition flex items-center gap-1.5">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8h16M4 16h16"></path></svg>
+                        Gevşeme Hali
+                    </button>
+
+                    <button id="btn-play" type="button" class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-[#1e3a8a] text-white hover:bg-[#172554] active:scale-95 transition shadow-sm flex items-center gap-1.5">
+                        <svg id="icon-play" class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z"></path></svg>
+                        <svg id="icon-pause" class="w-4 h-4 hidden" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zM7 8a1 1 0 012 0v4a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v4a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd"></path></svg>
+                        <span id="play-text">Otomatik Oynat</span>
+                    </button>
+
+                    <button id="btn-contract" type="button" class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-red-50 text-[#dc2626] border border-red-200 hover:bg-red-100 active:scale-95 transition flex items-center gap-1.5">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                        Kasılma Hali
+                    </button>
+
+                    <!-- Etiket Göster/Gizle -->
+                    <label class="inline-flex items-center cursor-pointer ml-1 pl-3 border-l border-slate-200">
+                        <input type="checkbox" id="toggle-labels" class="sr-only peer" checked>
+                        <div class="relative w-10 h-5 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-[#0284c7]"></div>
+                        <span class="ms-2 text-xs sm:text-sm font-medium text-slate-700">Bant etiketleri</span>
+                    </label>
+                </div>
+            </div>
+        </section>
+
+        <!-- İki Senkronize Görsel Alan -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            
+            <!-- Sol Alan: Makro Düzey (Kol Kası - Biseps) -->
+            <div class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col">
+                <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+                    <div>
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-[#0284c7]">Makro Düzey</span>
+                        <h2 class="text-base font-bold text-slate-800">Kol Kası (Biseps & Triseps)</h2>
+                    </div>
+                    <span id="elbow-angle-badge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-white border border-slate-200 text-slate-600">
+                        Açı: 145°
+                    </span>
+                </div>
+                <div class="flex-1 flex items-center justify-center p-4 bg-gradient-to-b from-white to-slate-50">
+                    <svg id="arm-svg" viewBox="0 0 380 280" class="w-full h-auto max-h-[300px] smooth-svg" aria-label="Kol kası kasılma ve gevşeme animasyonu">
+                        <defs>
+                            <linearGradient id="skinGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#fde6d2"/>
+                                <stop offset="100%" stop-color="#f3c5a2"/>
+                            </linearGradient>
+                            <linearGradient id="bicepsGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                                <stop offset="0%" stop-color="#ef4444"/>
+                                <stop offset="50%" stop-color="#dc2626"/>
+                                <stop offset="100%" stop-color="#991b1b"/>
+                            </linearGradient>
+                            <linearGradient id="tricepsGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                                <stop offset="0%" stop-color="#60a5fa"/>
+                                <stop offset="100%" stop-color="#1e40af"/>
+                            </linearGradient>
+                            <linearGradient id="boneGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                                <stop offset="0%" stop-color="#f8fafc"/>
+                                <stop offset="100%" stop-color="#cbd5e1"/>
+                            </linearGradient>
+                        </defs>
+
+                        <!-- Arka Plan Izgara Çizgisi -->
+                        <g stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4 4">
+                            <line x1="20" y1="220" x2="360" y2="220"/>
+                        </g>
+
+                        <!-- Omuz / Gövde Sabit Bölgesi -->
+                        <path d="M 35 60 Q 65 40 95 65 L 105 180 Q 65 190 35 160 Z" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="2"/>
+                        <text x="68" y="125" font-size="11" font-weight="600" fill="#64748b" text-anchor="middle">Omuz</text>
+
+                        <!-- Üst Kol (Humerus) - Sabit -->
+                        <g id="upper-arm">
+                            <!-- Deri dış hat (Üst kol) -->
+                            <path d="M 75 72 L 210 155 L 195 218 L 65 140 Z" fill="url(#skinGrad)" stroke="#d49e78" stroke-width="1.5" opacity="0.45"/>
+                            <!-- Humerus Kemiği -->
+                            <line x1="78" y1="100" x2="195" y2="182" stroke="#cbd5e1" stroke-width="16" stroke-linecap="round"/>
+                            <line x1="78" y1="100" x2="195" y2="182" stroke="url(#boneGrad)" stroke-width="12" stroke-linecap="round"/>
+                            <!-- Omuz eklem başı -->
+                            <circle cx="78" cy="100" r="10" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5"/>
+
+                            <!-- TRİSEPS (Arka Kol Kası - Biseps ile antagonist) -->
+                            <path id="triceps-path" d="M 75 112 Q 130 175 196 196 Q 135 192 72 128 Z" fill="url(#tricepsGrad)" stroke="#1e3a8a" stroke-width="1.5"/>
+                            
+                            <!-- BİSEPS (Ön Kol / Pazu Kası - Dinamik şişme/kısalma) -->
+                            <path id="biceps-path" d="M 88 86 Q 150 92 205 158 Q 145 128 84 102 Z" fill="url(#bicepsGrad)" stroke="#7f1d1d" stroke-width="1.5"/>
+                            <!-- Biseps Kas Lif Çizgileri -->
+                            <path id="biceps-lines" d="M 102 92 Q 150 105 194 150" fill="none" stroke="#fca5a5" stroke-width="1.2" stroke-linecap="round" opacity="0.7"/>
+                            <!-- Tendonlar -->
+                            <line id="biceps-tendon-top" x1="78" y1="92" x2="96" y2="90" stroke="#f8fafc" stroke-width="4" stroke-linecap="round"/>
+                            <line id="biceps-tendon-bot" x1="196" y1="158" x2="215" y2="174" stroke="#f8fafc" stroke-width="4" stroke-linecap="round"/>
+                        </g>
+
+                        <!-- Ön Kol (Radius & Ulna) - Dirsek etrafında döner -->
+                        <g id="forearm-group" transform="translate(195, 182) rotate(-25)">
+                            <!-- Ön kol deri -->
+                            <path d="M -12 -18 L 118 -10 Q 132 0 118 12 L -10 18 Z" fill="url(#skinGrad)" stroke="#d49e78" stroke-width="1.5" opacity="0.5"/>
+                            <!-- Radius & Ulna kemikleri -->
+                            <line x1="0" y1="-4" x2="108" y2="-4" stroke="#cbd5e1" stroke-width="8" stroke-linecap="round"/>
+                            <line x1="0" y1="5" x2="108" y2="4" stroke="#cbd5e1" stroke-width="8" stroke-linecap="round"/>
+                            <line x1="0" y1="-4" x2="108" y2="-4" stroke="url(#boneGrad)" stroke-width="5" stroke-linecap="round"/>
+                            <line x1="0" y1="5" x2="108" y2="4" stroke="url(#boneGrad)" stroke-width="5" stroke-linecap="round"/>
+                            <!-- El / Yumruk -->
+                            <circle cx="122" cy="0" r="14" fill="url(#skinGrad)" stroke="#d49e78" stroke-width="1.5"/>
+                            <path d="M 118 -6 L 128 -6 M 118 0 L 129 0 M 118 6 L 127 6" stroke="#c28e68" stroke-width="1.3" stroke-linecap="round"/>
+                        </g>
+
+                        <!-- Dirsek Eklemi -->
+                        <circle cx="195" cy="182" r="10" fill="#f1f5f9" stroke="#64748b" stroke-width="2"/>
+                        <circle cx="195" cy="182" r="3" fill="#1e3a8a"/>
+
+                        <!-- Makro Etiketler -->
+                        <g id="arm-labels">
+                            <text id="biceps-label" x="155" y="68" font-size="12" font-weight="700" fill="#b91c1c" text-anchor="middle">Biseps (Gevşek)</text>
+                            <line id="biceps-pointer" x1="155" y1="73" x2="145" y2="102" stroke="#b91c1c" stroke-width="1.2" stroke-dasharray="2 2"/>
+
+                            <text id="triceps-label" x="115" y="216" font-size="11" font-weight="600" fill="#1e40af" text-anchor="middle">Triseps (Antagonist)</text>
+                            <line x1="115" y1="202" x2="128" y2="176" stroke="#1e40af" stroke-width="1.2" stroke-dasharray="2 2"/>
+                        </g>
+                    </svg>
+                </div>
+                <div class="px-5 py-3 bg-slate-50 border-t border-slate-100 text-xs text-slate-600 flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-[#dc2626] shrink-0"></span>
+                    <span id="macro-desc">Kol açıldığında biseps uzayıp düzleşir (gevşer), triseps ise kısalıp şişer.</span>
+                </div>
+            </div>
+
+            <!-- Sağ Alan: Mikro Düzey (Sarkomer Yapısı) -->
+            <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col">
+                <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between flex-wrap gap-2">
+                    <div>
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-[#dc2626]">Mikro Düzey</span>
+                        <h2 class="text-base font-bold text-slate-800">Sarkomer Yapısı ve Bant Değişimleri</h2>
+                    </div>
+                    <!-- Renk Açıklaması (Legend) -->
+                    <div class="flex items-center gap-3 text-xs font-medium text-slate-600">
+                        <span class="flex items-center gap-1.5"><span class="w-3 h-1.5 bg-[#dc2626] rounded-full"></span>Aktin (İnce)</span>
+                        <span class="flex items-center gap-1.5"><span class="w-3 h-2.5 bg-[#0284c7] rounded-sm"></span>Miyozin (Kalın)</span>
+                        <span class="flex items-center gap-1.5"><span class="w-1.5 h-3.5 bg-[#1e3a8a] rounded-sm"></span>Z Çizgisi</span>
+                    </div>
+                </div>
+
+                <div class="flex-1 flex items-center justify-center p-2 sm:p-4 bg-white overflow-x-auto">
+                    <svg id="sarcomere-svg" viewBox="0 0 760 320" class="w-full h-auto min-w-[560px] smooth-svg" aria-label="Sarkomer yapısı ve aktin miyozin kayması">
+                        <defs>
+                            <!-- H bandı vurgu arka planı -->
+                            <pattern id="hBandHatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                                <line x1="0" y1="0" x2="0" y2="8" stroke="#fef08a" stroke-width="4" opacity="0.5"/>
+                            </pattern>
+                        </defs>
+
+                        <!-- Arka Plan Bant Vurgu Kutuları (Dinamik) -->
+                        <g id="band-highlights">
+                            <!-- A Bandı Arka Planı (Sabit) -->
+                            <rect id="rect-a-band" x="230" y="65" width="300" height="190" fill="#e0f2fe" opacity="0.45" rx="4"/>
+                            <!-- H Bandı Arka Planı (Daralır / Kaybolur) -->
+                            <rect id="rect-h-band" x="340" y="65" width="80" height="190" fill="#fef08a" opacity="0.45"/>
+                            <!-- Sol I Bandı (Daralır) -->
+                            <rect id="rect-i-left" x="110" y="65" width="120" height="190" fill="#fee2e2" opacity="0.35"/>
+                            <!-- Sağ I Bandı (Daralır) -->
+                            <rect id="rect-i-right" x="530" y="65" width="120" height="190" fill="#fee2e2" opacity="0.35"/>
+                        </g>
+
+                        <!-- Miyozin İplikleri (Merkezde SABİT) - Mavi Kalın İplikler + Baş Kısımları -->
+                        <g id="myosin-group"></g>
+
+                        <!-- Aktin İplikleri ve Z Çizgileri (Dinamik olarak merkeze kayar) -->
+                        <g id="left-z-actin"></g>
+                        <g id="right-z-actin"></g>
+
+                        <!-- Bant Parantezleri ve Etiketleri (Toggle ile gizlenip gösterilebilir) -->
+                        <g id="sarcomere-labels" font-family="Inter, sans-serif">
+                            
+                            <!-- ÜST BÖLÜM: I Bandı (Sol), A Bandı (Orta), I Bandı (Sağ) -->
+                            <!-- Sol I Bandı Parantezi -->
+                            <g id="bracket-i-left">
+                                <path id="path-i-left" d="" fill="none" stroke="#b91c1c" stroke-width="2"/>
+                                <text id="text-i-left" x="170" y="34" font-size="13" font-weight="700" fill="#b91c1c" text-anchor="middle">I Bandı</text>
+                            </g>
+
+                            <!-- A Bandı Parantezi (Sabit) -->
+                            <g id="bracket-a">
+                                <path d="M 230 56 L 230 44 L 530 44 L 530 56" fill="none" stroke="#1e3a8a" stroke-width="2.2"/>
+                                <text x="380" y="34" font-size="13" font-weight="800" fill="#1e3a8a" text-anchor="middle">A Bandı (Sabit)</text>
+                            </g>
+
+                            <!-- Sağ I Bandı Parantezi -->
+                            <g id="bracket-i-right">
+                                <path id="path-i-right" d="" fill="none" stroke="#b91c1c" stroke-width="2"/>
+                                <text id="text-i-right" x="590" y="34" font-size="13" font-weight="700" fill="#b91c1c" text-anchor="middle">I Bandı</text>
+                            </g>
+
+                            <!-- ALT BÖLÜM: H Bandı ve Sarkomer Boyu -->
+                            <!-- H Bandı Parantezi -->
+                            <g id="bracket-h">
+                                <path id="path-h" d="" fill="none" stroke="#ca8a04" stroke-width="2.2"/>
+                                <text id="text-h" x="380" y="286" font-size="13" font-weight="700" fill="#a16207" text-anchor="middle">H Bandı</text>
+                            </g>
+
+                            <!-- Z Çizgisi Etiketleri -->
+                            <text id="text-z-left" x="110" y="280" font-size="12" font-weight="700" fill="#1e3a8a" text-anchor="middle">Z çizgisi</text>
+                            <text id="text-z-right" x="650" y="280" font-size="12" font-weight="700" fill="#1e3a8a" text-anchor="middle">Z çizgisi</text>
+
+                            <!-- Sarkomer Boyu Parantezi -->
+                            <g id="bracket-sarcomere">
+                                <path id="path-sarcomere" d="" fill="none" stroke="#0f172a" stroke-width="2.2"/>
+                                <text x="380" y="314" font-size="14" font-weight="800" fill="#0f172a" text-anchor="middle">Sarkomer (İki Z Çizgisi Arası)</text>
+                            </g>
+                        </g>
+                    </svg>
+                </div>
+                <div class="px-5 py-3 bg-slate-50 border-t border-slate-100 text-xs text-slate-600 flex items-center justify-between flex-wrap gap-2">
+                    <span id="micro-desc" class="font-medium">Aktin iplikleri miyozin ipliklerinin üzerinde kayarak H bandını daraltır.</span>
+                    <span id="h-band-status" class="px-2 py-0.5 rounded bg-yellow-100 text-yellow-800 font-semibold">H Bandı: Görünür</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Dinamik Bilgi ve Değişim Tablosu -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="px-5 py-4 bg-slate-50 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                    <h2 class="text-lg font-bold text-slate-800">Dinamik Değişim Tablosu</h2>
+                    <p class="text-xs sm:text-sm text-slate-500">Kaydırıcıyı hareket ettirdikçe her bir yapının anlık durumunu ve kasılma/gevşeme kurallarını inceleyin.</p>
+                </div>
+                <div class="flex items-center gap-2 text-xs font-semibold">
+                    <span class="px-2.5 py-1 rounded-full bg-red-50 text-red-700 border border-red-200">Kasılma</span>
+                    <span class="px-2.5 py-1 rounded-full bg-sky-50 text-sky-700 border border-sky-200">Gevşeme</span>
+                    <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">Sabit</span>
+                </div>
+            </div>
+
+            <div class="p-4 sm:p-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" id="cards-container">
+                
+                <!-- 1. Z Çizgileri -->
+                <div class="rounded-xl border border-slate-200 p-4 bg-slate-50/60 hover:shadow-md transition" id="card-z">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-sm font-bold text-slate-800">Z Çizgileri</span>
+                        <span id="badge-z" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-sky-100 text-sky-800">Uzaklaşır</span>
+                    </div>
+                    <p class="text-xs text-slate-600 leading-relaxed">
+                        <strong>Kasılmada:</strong> Birbirine yaklaşır.<br>
+                        <strong>Gevşemede:</strong> Birbirinden uzaklaşır.
+                    </p>
+                </div>
+
+                <!-- 2. Sarkomer Boyu -->
+                <div class="rounded-xl border border-slate-200 p-4 bg-slate-50/60 hover:shadow-md transition" id="card-sarkomer">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-sm font-bold text-slate-800">Sarkomer Boyu</span>
+                        <span id="badge-sarkomer" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-sky-100 text-sky-800">Uzar</span>
+                    </div>
+                    <p class="text-xs text-slate-600 leading-relaxed">
+                        <strong>Kasılmada:</strong> Kısalır.<br>
+                        <strong>Gevşemede:</strong> Uzar.
+                    </p>
+                </div>
+
+                <!-- 3. I Bandı -->
+                <div class="rounded-xl border border-slate-200 p-4 bg-slate-50/60 hover:shadow-md transition" id="card-i">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-sm font-bold text-slate-800">I Bandı</span>
+                        <span id="badge-i" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-sky-100 text-sky-800">Genişler</span>
+                    </div>
+                    <p class="text-xs text-slate-600 leading-relaxed">
+                        <strong>Kasılmada:</strong> Daralır.<br>
+                        <strong>Gevşemede:</strong> Genişler.
+                    </p>
+                </div>
+
+                <!-- 4. H Bandı -->
+                <div class="rounded-xl border border-slate-200 p-4 bg-slate-50/60 hover:shadow-md transition" id="card-h">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-sm font-bold text-slate-800">H Bandı</span>
+                        <span id="badge-h" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-sky-100 text-sky-800">Belirginleşir</span>
+                    </div>
+                    <p class="text-xs text-slate-600 leading-relaxed">
+                        <strong>Kasılmada:</strong> Daralır (Tam kasılmada kaybolur).<br>
+                        <strong>Gevşemede:</strong> Genişler (Belirginleşir).
+                    </p>
+                </div>
+
+                <!-- 5. A Bandı -->
+                <div class="rounded-xl border border-emerald-200 p-4 bg-emerald-50/40 hover:shadow-md transition">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-sm font-bold text-slate-800">A Bandı</span>
+                        <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Değişmez</span>
+                    </div>
+                    <p class="text-xs text-slate-600 leading-relaxed">
+                        Miyozin ipliklerinin boyu değişmediği için <strong>A bandı her zaman sabit kalır.</strong>
+                    </p>
+                </div>
+
+                <!-- 6. Aktin ve Miyozin Boyu -->
+                <div class="rounded-xl border border-emerald-200 p-4 bg-emerald-50/40 hover:shadow-md transition">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-sm font-bold text-slate-800">Aktin ve Miyozin Boyu</span>
+                        <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Değişmez</span>
+                    </div>
+                    <p class="text-xs text-slate-600 leading-relaxed">
+                        İpliklerin kendi uzunluğu değişmez; yalnızca <strong>aktinler miyozin üzerinde kayar.</strong>
+                    </p>
+                </div>
+
+                <!-- 7. Kasın Hacmi -->
+                <div class="rounded-xl border border-emerald-200 p-4 bg-emerald-50/40 hover:shadow-md transition sm:col-span-2 lg:col-span-2">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-sm font-bold text-slate-800">Kasın Hacmi (ve Kütlesi)</span>
+                        <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Değişmez</span>
+                    </div>
+                    <p class="text-xs text-slate-600 leading-relaxed">
+                        Kas kasıldığında boyu kısalır ama eni artar (şişer). Bu nedenle <strong>kasın toplam hacmi ve kütlesi değişmez.</strong>
+                    </p>
+                </div>
+
+            </div>
+        </section>
+    </main>
+
+    <!-- Alt Bilgi -->
+    <footer class="bg-white border-t border-slate-200 py-4 mt-4">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+            <span>11. Sınıf MEB Biyoloji • Kas Kasılması Modellemesi Dijital Aracı</span>
+            <span>Huxley Kayan İplikler Hipotezi Simülasyonu</span>
+        </div>
+    </footer>
+
+    <script>
+        (function () {
+            // SVG Namespace
+            const SVG_NS = 'http://www.w3.org/2000/svg';
+
+            // DOM Elementleri
+            const slider = document.getElementById('contraction-slider');
+            const percentDisplay = document.getElementById('percent-display');
+            const stateBadge = document.getElementById('state-badge');
+            const stateDot = document.getElementById('state-dot');
+            const stateText = document.getElementById('state-text');
+
+            const btnRelax = document.getElementById('btn-relax');
+            const btnPlay = document.getElementById('btn-play');
+            const btnContract = document.getElementById('btn-contract');
+            const iconPlay = document.getElementById('icon-play');
+            const iconPause = document.getElementById('icon-pause');
+            const playText = document.getElementById('play-text');
+            const toggleLabels = document.getElementById('toggle-labels');
+
+            // Kol Kası Elementleri
+            const forearmGroup = document.getElementById('forearm-group');
+            const bicepsPath = document.getElementById('biceps-path');
+            const bicepsLines = document.getElementById('biceps-lines');
+            const tricepsPath = document.getElementById('triceps-path');
+            const bicepsLabel = document.getElementById('biceps-label');
+            const elbowAngleBadge = document.getElementById('elbow-angle-badge');
+            const macroDesc = document.getElementById('macro-desc');
+
+            // Sarkomer Elementleri
+            const myosinGroup = document.getElementById('myosin-group');
+            const leftZActin = document.getElementById('left-z-actin');
+            const rightZActin = document.getElementById('right-z-actin');
+            const sarcomereLabels = document.getElementById('sarcomere-labels');
+
+            const rectABand = document.getElementById('rect-a-band');
+            const rectHBand = document.getElementById('rect-h-band');
+            const rectILeft = document.getElementById('rect-i-left');
+            const rectIRight = document.getElementById('rect-i-right');
+
+            const pathILeft = document.getElementById('path-i-left');
+            const textILeft = document.getElementById('text-i-left');
+            const pathIRight = document.getElementById('path-i-right');
+            const textIRight = document.getElementById('text-i-right');
+            const pathH = document.getElementById('path-h');
+            const textH = document.getElementById('text-h');
+            const pathSarcomere = document.getElementById('path-sarcomere');
+            const textZLeft = document.getElementById('text-z-left');
+            const textZRight = document.getElementById('text-z-right');
+            const microDesc = document.getElementById('micro-desc');
+            const hBandStatus = document.getElementById('h-band-status');
+
+            // Durum Kartı Rozetleri
+            const badgeZ = document.getElementById('badge-z');
+            const badgeSarkomer = document.getElementById('badge-sarkomer');
+            const badgeI = document.getElementById('badge-i');
+            const badgeH = document.getElementById('badge-h');
+
+            // Animasyon Durumu
+            let isPlaying = false;
+            let animDirection = 1; // 1: kasılma yönü, -1: gevşeme yönü
+            let currentValue = 0;
+            let animationFrameId = null;
+
+            // Sarkomer Geometrisi Sabitleri
+            const CENTER_X = 380;
+            const MYOSIN_HALF_LEN = 150; // A bandı = 300px (230 -> 530)
+            const A_LEFT = CENTER_X - MYOSIN_HALF_LEN; // 230
+            const A_RIGHT = CENTER_X + MYOSIN_HALF_LEN; // 530
+            const MYOSIN_Y = [108, 160, 212];
+            const ACTIN_Y = [82, 134, 186, 238];
+
+            // Yardımcı SVG Element Oluşturucu
+            function createSvgEl(tag, attrs = {}) {
+                const el = document.createElementNS(SVG_NS, tag);
+                for (const [key, val] of Object.entries(attrs)) {
+                    el.setAttribute(key, val);
+                }
+                return el;
+            }
+
+            // 1. Miyozin İpliklerini Çiz (Merkezde SABİT)
+            function initMyosin() {
+                myosinGroup.innerHTML = '';
+                MYOSIN_Y.forEach((y) => {
+                    // Kalın mavi miyozin gövdesi
+                    const body = createSvgEl('rect', {
+                        x: A_LEFT,
+                        y: y - 7,
+                        width: MYOSIN_HALF_LEN * 2,
+                        height: 14,
+                        rx: 6,
+                        fill: '#0284c7',
+                        stroke: '#0369a1',
+                        'stroke-width': '1.2'
+                    });
+                    myosinGroup.appendChild(body);
+
+                    // Miyozin iç parlaklık çizgisi
+                    const highlight = createSvgEl('line', {
+                        x1: A_LEFT + 8,
+                        y1: y - 2,
+                        x2: A_RIGHT - 8,
+                        y2: y - 2,
+                        stroke: '#7dd3fc',
+                        'stroke-width': '1.8',
+                        'stroke-linecap': 'round',
+                        opacity: '0.6'
+                    });
+                    myosinGroup.appendChild(highlight);
+
+                    // Miyozin Baş Kısımları (Çapraz köprü çıkıntıları)
+                    for (let offset = 18; offset <= 112; offset += 16) {
+                        // Sol uç başları (yukarı ve aşağı)
+                        const lx = CENTER_X - offset;
+                        // Yukarı baş
+                        myosinGroup.appendChild(createSvgEl('line', {
+                            x1: lx, y1: y - 7, x2: lx - 5, y2: y - 16,
+                            stroke: '#0369a1', 'stroke-width': '2', 'stroke-linecap': 'round'
+                        }));
+                        myosinGroup.appendChild(createSvgEl('circle', {
+                            cx: lx - 5, cy: y - 17, r: 2.5, fill: '#1e3a8a'
+                        }));
+                        // Aşağı baş
+                        myosinGroup.appendChild(createSvgEl('line', {
+                            x1: lx, y1: y + 7, x2: lx - 5, y2: y + 16,
+                            stroke: '#0369a1', 'stroke-width': '2', 'stroke-linecap': 'round'
+                        }));
+                        myosinGroup.appendChild(createSvgEl('circle', {
+                            cx: lx - 5, cy: y + 17, r: 2.5, fill: '#1e3a8a'
+                        }));
+
+                        // Sağ uç başları (yukarı ve aşağı)
+                        const rx = CENTER_X + offset;
+                        myosinGroup.appendChild(createSvgEl('line', {
+                            x1: rx, y1: y - 7, x2: rx + 5, y2: y - 16,
+                            stroke: '#0369a1', 'stroke-width': '2', 'stroke-linecap': 'round'
+                        }));
+                        myosinGroup.appendChild(createSvgEl('circle', {
+                            cx: rx + 5, cy: y - 17, r: 2.5, fill: '#1e3a8a'
+                        }));
+                        myosinGroup.appendChild(createSvgEl('line', {
+                            x1: rx, y1: y + 7, x2: rx + 5, y2: y + 16,
+                            stroke: '#0369a1', 'stroke-width': '2', 'stroke-linecap': 'round'
+                        }));
+                        myosinGroup.appendChild(createSvgEl('circle', {
+                            cx: rx + 5, cy: y + 17, r: 2.5, fill: '#1e3a8a'
+                        }));
+                    }
+                });
+            }
+
+            // 2. Aktin İplikleri ve Z Çizgilerini Çiz (Başlangıç koordinatları)
+            function initActinAndZ() {
+                leftZActin.innerHTML = '';
+                rightZActin.innerHTML = '';
+
+                // Aktin uzunluğu: 230px (Gevşek durumda Z=110 -> Aktin ucu=340, Tam kasılmada Z=150 -> Aktin ucu=380)
+                const ACTIN_LEN = 230;
+
+                // Sol Aktin İplikleri (Z çizgisinin x=110 referansına göre çizilir, group transform ile kaydırılır)
+                ACTIN_Y.forEach((y) => {
+                    // Sarmal görünümlü ince kırmızı aktin
+                    leftZActin.appendChild(createSvgEl('line', {
+                        x1: 110, y1: y, x2: 110 + ACTIN_LEN, y2: y,
+                        stroke: '#dc2626', 'stroke-width': '4.5', 'stroke-linecap': 'round'
+                    }));
+                    leftZActin.appendChild(createSvgEl('line', {
+                        x1: 110, y1: y, x2: 110 + ACTIN_LEN, y2: y,
+                        stroke: '#fca5a5', 'stroke-width': '1.5', 'stroke-dasharray': '4 5', 'stroke-linecap': 'round'
+                    }));
+                });
+                // Sol Z çizgisi (Mavi dikey)
+                leftZActin.appendChild(createSvgEl('rect', {
+                    x: 103, y: 65, width: 14, height: 190, rx: 3,
+                    fill: '#1e3a8a', stroke: '#0f172a', 'stroke-width': '1.5'
+                }));
+
+                // Sağ Aktin İplikleri (Z çizgisinin x=650 referansına göre çizilir)
+                ACTIN_Y.forEach((y) => {
+                    rightZActin.appendChild(createSvgEl('line', {
+                        x1: 650, y1: y, x2: 650 - ACTIN_LEN, y2: y,
+                        stroke: '#dc2626', 'stroke-width': '4.5', 'stroke-linecap': 'round'
+                    }));
+                    rightZActin.appendChild(createSvgEl('line', {
+                        x1: 650, y1: y, x2: 650 - ACTIN_LEN, y2: y,
+                        stroke: '#fca5a5', 'stroke-width': '1.5', 'stroke-dasharray': '4 5', 'stroke-linecap': 'round'
+                    }));
+                });
+                // Sağ Z çizgisi (Mavi dikey)
+                rightZActin.appendChild(createSvgEl('rect', {
+                    x: 643, y: 65, width: 14, height: 190, rx: 3,
+                    fill: '#1e3a8a', stroke: '#0f172a', 'stroke-width': '1.5'
+                }));
+            }
+
+            // 3. Simülasyonu Güncelleme Fonksiyonu (value: 0..100)
+            function updateSimulation(val) {
+                const t = val / 100; // 0 (Gevşeme) -> 1 (Kasılma)
+                currentValue = val;
+                slider.value = val;
+                percentDisplay.textContent = `%${Math.round(val)}`;
+
+                // ---- A) MAKRO DÜZEY: KOL KASI (BİSEPS) ----
+                // Ön kol açısı: Gevşemede -20 derece (açık), Kasılmada -105 derece (bükülü)
+                const forearmRot = -20 - (t * 85);
+                forearmGroup.setAttribute('transform', `translate(195, 182) rotate(${forearmRot})`);
+
+                // Ekranda gösterilecek yaklaşık dirsek açısı
+                const elbowAngle = Math.round(145 - (t * 85));
+                elbowAngleBadge.textContent = `Açı: ${elbowAngle}°`;
+
+                // Biseps kasının şişmesi ve kısalması
+                const bulgeY = 92 - (t * 36); // Yukarı doğru kabarır
+                const bulgeX = 148 - (t * 8);
+                bicepsPath.setAttribute('d', `M 88 86 Q ${bulgeX} ${bulgeY} 205 158 Q ${145 - t * 6} ${128 - t * 6} 84 102 Z`);
+                bicepsLines.setAttribute('d', `M 102 92 Q ${bulgeX} ${bulgeY + 14} 194 150`);
+
+                // Triseps kasının gevşemesi (düzleşmesi)
+                const triBulge = 175 + (t * 14);
+                tricepsPath.setAttribute('d', `M 75 112 Q 130 ${triBulge} 196 196 Q 135 ${192 + t * 5} 72 128 Z`);
+
+                // Makro etiket ve açıklamalar
+                if (t < 0.2) {
+                    bicepsLabel.textContent = 'Biseps (Gevşek)';
+                    macroDesc.textContent = 'Kol açıldığında biseps uzayıp düzleşir (gevşer), triseps ise kısalıp şişer.';
+                } else if (t > 0.8) {
+                    bicepsLabel.textContent = 'Biseps (Kasılı)';
+                    macroDesc.textContent = 'Kol büküldüğünde biseps kısalıp şişer (kasılır), triseps ise uzayıp gevşer.';
+                } else {
+                    bicepsLabel.textContent = 'Biseps (Hareket Halinde)';
+                    macroDesc.textContent = 'Antagonist çalışan biseps ve triseps kasları dirsek açısını eşzamanlı değiştirir.';
+                }
+
+                // ---- B) MİKRO DÜZEY: SARKOMER ----
+                // Kayma mesafesi: 0 -> 40px (Her iki taraftan 40px kayınca H bandı 80px -> 0px olur)
+                const shift = t * 40;
+                leftZActin.setAttribute('transform', `translate(${shift}, 0)`);
+                rightZActin.setAttribute('transform', `translate(${-shift}, 0)`);
+
+                const zLeftX = 110 + shift;
+                const zRightX = 650 - shift;
+                const hLeftX = 340 + shift;
+                const hRightX = 420 - shift;
+                const hWidth = Math.max(0, hRightX - hLeftX);
+
+                // Arka Plan Vurgularını Güncelle
+                rectHBand.setAttribute('x', hLeftX);
+                rectHBand.setAttribute('width', hWidth);
+                rectHBand.setAttribute('opacity', hWidth > 2 ? '0.5' : '0');
+
+                rectILeft.setAttribute('x', zLeftX);
+                rectILeft.setAttribute('width', Math.max(0, A_LEFT - zLeftX));
+
+                rectIRight.setAttribute('x', A_RIGHT);
+                rectIRight.setAttribute('width', Math.max(0, zRightX - A_RIGHT));
+
+                // Parantez Çizgileri ve Etiket Pozisyonları
+                // Sol I Bandı
+                const iLeftMid = (zLeftX + A_LEFT) / 2;
+                pathILeft.setAttribute('d', `M ${zLeftX} 56 L ${zLeftX} 44 L ${A_LEFT} 44 L ${A_LEFT} 56`);
+                textILeft.setAttribute('x', iLeftMid);
+
+                // Sağ I Bandı
+                const iRightMid = (A_RIGHT + zRightX) / 2;
+                pathIRight.setAttribute('d', `M ${A_RIGHT} 56 L ${A_RIGHT} 44 L ${zRightX} 44 L ${zRightX} 56`);
+                textIRight.setAttribute('x', iRightMid);
+
+                // H Bandı Parantezi
+                if (hWidth >= 6) {
+                    pathH.setAttribute('d', `M ${hLeftX} 260 L ${hLeftX} 270 L ${hRightX} 270 L ${hRightX} 260`);
+                    pathH.setAttribute('opacity', '1');
+                    textH.setAttribute('opacity', '1');
+                    textH.textContent = `H Bandı`;
+                    hBandStatus.textContent = t < 0.2 ? 'H Bandı: Geniş / Belirgin' : 'H Bandı: Daralıyor';
+                    hBandStatus.className = 'px-2 py-0.5 rounded bg-yellow-100 text-yellow-800 font-semibold';
+                } else {
+                    pathH.setAttribute('opacity', '0');
+                    textH.textContent = 'H Bandı Kayboldu!';
+                    hBandStatus.textContent = 'H Bandı: Kayboldu';
+                    hBandStatus.className = 'px-2 py-0.5 rounded bg-red-100 text-red-800 font-semibold';
+                }
+
+                // Z Çizgisi Etiketleri
+                textZLeft.setAttribute('x', zLeftX);
+                textZRight.setAttribute('x', zRightX);
+
+                // Sarkomer Boyu Parantezi
+                pathSarcomere.setAttribute('d', `M ${zLeftX} 288 L ${zLeftX} 298 L ${zRightX} 298 L ${zRightX} 288`);
+
+                // ---- C) ÜST DURUM ROZETİ VE KARTLAR ----
+                if (t < 0.15) {
+                    stateText.textContent = 'Tam Gevşeme Hali';
+                    stateDot.className = 'w-2.5 h-2.5 rounded-full bg-sky-300';
+                    microDesc.textContent = 'Gevşeme halinde Z çizgileri birbirinden uzak, I ve H bantları geniştir.';
+                    updateBadge(badgeZ, 'Uzaklaşır', 'sky');
+                    updateBadge(badgeSarkomer, 'Uzar', 'sky');
+                    updateBadge(badgeI, 'Genişler', 'sky');
+                    updateBadge(badgeH, 'Belirginleşir', 'sky');
+                } else if (t > 0.85) {
+                    stateText.textContent = 'Tam Kasılma Hali';
+                    stateDot.className = 'w-2.5 h-2.5 rounded-full bg-red-400';
+                    microDesc.textContent = 'Tam kasılmada aktin iplikleri merkezde buluşur ve H bandı kaybolur.';
+                    updateBadge(badgeZ, 'Birbirine Yaklaşır', 'red');
+                    updateBadge(badgeSarkomer, 'Kısalır', 'red');
+                    updateBadge(badgeI, 'Daralır', 'red');
+                    updateBadge(badgeH, 'Kaybolur', 'red');
+                } else {
+                    stateText.textContent = animDirection === 1 ? 'Kasılıyor...' : 'Gevşiyor...';
+                    stateDot.className = 'w-2.5 h-2.5 rounded-full bg-amber-300';
+                    microDesc.textContent = 'Aktin iplikleri miyozin iplikleri üzerinde kayarak sarkomer boyunu değiştiriyor.';
+                    updateBadge(badgeZ, t > 0.5 ? 'Yaklaşıyor' : 'Uzaklaşıyor', t > 0.5 ? 'red' : 'sky');
+                    updateBadge(badgeSarkomer, t > 0.5 ? 'Kısalıyor' : 'Uzuyor', t > 0.5 ? 'red' : 'sky');
+                    updateBadge(badgeI, t > 0.5 ? 'Daralıyor' : 'Genişliyor', t > 0.5 ? 'red' : 'sky');
+                    updateBadge(badgeH, t > 0.5 ? 'Daralıyor' : 'Genişliyor', t > 0.5 ? 'red' : 'sky');
+                }
+            }
+
+            function updateBadge(el, text, color) {
+                el.textContent = text;
+                if (color === 'red') {
+                    el.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-red-100 text-red-800';
+                } else {
+                    el.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-sky-100 text-sky-800';
+                }
+            }
+
+            // Otomatik Oynatma Döngüsü
+            function animateLoop() {
+                if (!isPlaying) return;
+                let nextVal = currentValue + (animDirection * 0.9);
+                if (nextVal >= 100) {
+                    nextVal = 100;
+                    animDirection = -1;
+                } else if (nextVal <= 0) {
+                    nextVal = 0;
+                    animDirection = 1;
+                }
+                updateSimulation(nextVal);
+                animationFrameId = requestAnimationFrame(animateLoop);
+            }
+
+            function setPlaying(playState) {
+                isPlaying = playState;
+                if (isPlaying) {
+                    iconPlay.classList.add('hidden');
+                    iconPause.classList.remove('hidden');
+                    playText.textContent = 'Durdur';
+                    animationFrameId = requestAnimationFrame(animateLoop);
+                } else {
+                    iconPlay.classList.remove('hidden');
+                    iconPause.classList.add('hidden');
+                    playText.textContent = 'Otomatik Oynat';
+                    if (animationFrameId) cancelAnimationFrame(animationFrameId);
+                }
+            }
+
+            // Olay Dinleyicileri (Event Listeners)
+            slider.addEventListener('input', (e) => {
+                if (isPlaying) setPlaying(false);
+                const newVal = Number(e.target.value);
+                animDirection = newVal >= currentValue ? 1 : -1;
+                updateSimulation(newVal);
+            });
+
+            btnRelax.addEventListener('click', () => {
+                setPlaying(false);
+                animDirection = -1;
+                updateSimulation(0);
+            });
+
+            btnContract.addEventListener('click', () => {
+                setPlaying(false);
+                animDirection = 1;
+                updateSimulation(100);
+            });
+
+            btnPlay.addEventListener('click', () => {
+                setPlaying(!isPlaying);
+            });
+
+            toggleLabels.addEventListener('change', (e) => {
+                sarcomereLabels.style.opacity = e.target.checked ? '1' : '0';
+                sarcomereLabels.style.transition = 'opacity 0.25s ease';
+            });
+
+            // Başlatma
+            initMyosin();
+            initActinAndZ();
+            updateSimulation(0);
+        })();
+    </script>
+</body>
+</html>
